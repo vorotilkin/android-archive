@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">archive</string>
+    <string name="back">Back</string>
+    <string name="reading_room">reading_room</string>
+    <string name="account">Личный кабинет</string>
+    <string name="archive_description"><![CDATA[Государственное казённое учреждение Свердловской области «‎Центр документации общественных организаций Свердловской области» (ГКУСО «ЦДООСО»)]]></string>
 </resources>

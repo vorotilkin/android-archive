@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,6 +25,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.format.TextStyle
+import java.util.Locale
 
 @Composable
 fun CalendarPicker(
@@ -33,49 +36,62 @@ fun CalendarPicker(
     onDateSelected: (LocalDate) -> Unit,
     onConfirm: () -> Unit
 ) {
-    val daysOfWeek = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
     val today = LocalDate.now()
     val firstDayOfMonth = currentMonth.atDay(1)
     val lastDay = currentMonth.lengthOfMonth()
-
-    val startDayOfWeek = (firstDayOfMonth.dayOfWeek.value % 7) // Пн=1
     val days = (1..lastDay).map { currentMonth.atDay(it) }
+    val startDayOfWeek = (firstDayOfMonth.dayOfWeek.value % 7) // Пн = 1, Вс = 7 → % 7: Вс = 0
+    val rows = (startDayOfWeek + days.size + 6) / 7
+
+    val daysOfWeek = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
 
     Column(
         modifier = Modifier
-            .background(Color(0xFFE0E0E0))
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
             .fillMaxWidth()
     ) {
-        // Месяцы
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            listOf("Июнь", "Июль", "Август").forEachIndexed { index, name ->
-                val month = YearMonth.of(currentMonth.year, 6 + index)
+        // 🔁 Кнопки месяцев
+        val baseMonth = YearMonth.now()
+        val displayedMonths = (0..2).map { baseMonth.plusMonths(it.toLong()) }
+
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            displayedMonths.forEach { month ->
                 val selected = currentMonth == month
+                val monthName = month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale("ru"))
+                    .replaceFirstChar { it.uppercase() }
+
                 Button(
                     onClick = { onMonthChange(month) },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (selected) Color(0xFF4D9EFF) else Color.White,
                         contentColor = if (selected) Color.White else Color.Black
                     ),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 4.dp)
                 ) {
-                    Text(name)
+                    Text(monthName)
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Дни недели
+        // 📆 Дни недели
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             daysOfWeek.forEach {
                 Text(it, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             }
         }
 
-        // Сетка дат
-        val rows = (startDayOfWeek + days.size + 6) / 7
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // 📅 Сетка дней
         Column {
             var dayIndex = 0
             repeat(rows) {
@@ -83,7 +99,11 @@ fun CalendarPicker(
                     for (i in 0 until 7) {
                         val cellIndex = it * 7 + i
                         if (cellIndex < startDayOfWeek || dayIndex >= days.size) {
-                            Box(modifier = Modifier.weight(1f).height(40.dp))
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(40.dp)
+                            )
                         } else {
                             val date = days[dayIndex++]
                             val enabled = date >= today
@@ -118,6 +138,7 @@ fun CalendarPicker(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // 🔘 Кнопка подтверждения
         Button(
             onClick = onConfirm,
             modifier = Modifier.fillMaxWidth(),

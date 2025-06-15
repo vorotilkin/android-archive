@@ -9,9 +9,9 @@ class FakeArchiveRepository : ArchiveRepository {
     override suspend fun getTimeSlots(date: LocalDate): List<TimeSlot> {
         delay(500)
         return listOf(
-            TimeSlot("1", "10:00", true),
-            TimeSlot("2", "11:00", false),
-            TimeSlot("3", "12:00", true)
+            TimeSlot("10:00", true),
+            TimeSlot("11:00", false),
+            TimeSlot("12:00", true)
         )
     }
 
