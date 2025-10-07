@@ -24,8 +24,6 @@ import com.example.archive.ArchiveScreen
 
 @Composable
 fun MainMenuScreen(navController: NavController, modifier: Modifier) {
-
-
     LazyColumn(
         modifier = Modifier.fillMaxSize()
     ) {

@@ -148,15 +148,16 @@ fun ArchiveApp(
                 navController = navController,
             )
         }
-    ) { innerPadding ->
+    ) { padding ->
         NavHost(
             navController = navController,
             startDestination = ArchiveScreen.Start.name,
             modifier = Modifier
                 .fillMaxSize()
+                .padding(padding)
         ) {
             composable(route = ArchiveScreen.Start.name) {
-                MainMenuScreen(navController, modifier = Modifier.padding(innerPadding))
+                MainMenuScreen(navController, modifier = Modifier)
             }
             composable(route = ArchiveScreen.ReadingRoom.name) {
                 ReadingRoomScreen(readingRoom)
