@@ -1,0 +1,102 @@
+package com.example.archive_v2
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.archive_v2.di.ServiceLocator
+import com.example.archive_v2.nav.Route
+import com.example.archive_v2.ui.components.ArchiveTopBar
+import com.example.archive_v2.ui.screens.AuthProfileScreen
+import com.example.archive_v2.ui.screens.DocumentScreen
+import com.example.archive_v2.ui.screens.MainScreen
+import com.example.archive_v2.ui.screens.MyBookingsScreen
+import com.example.archive_v2.ui.screens.ReadingRoomDateScreen
+import com.example.archive_v2.ui.screens.ReadingRoomTimeScreen
+import com.example.archive_v2.ui.theme.Archive_v2Theme
+import com.example.archive_v2.vm.AuthViewModel
+import com.example.archive_v2.vm.DocumentViewModel
+import com.example.archive_v2.vm.ReadingRoomViewModel
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { ArchiveRoot() }
+    }
+}
+
+@Composable
+fun ArchiveRoot() {
+    val nav = rememberNavController()
+
+    val authVm: AuthViewModel =
+        viewModel(factory = vmFactory { AuthViewModel(ServiceLocator.repo) })
+    val bookingVm: ReadingRoomViewModel =
+        viewModel(factory = vmFactory { ReadingRoomViewModel(ServiceLocator.repo) })
+    val docVm: DocumentViewModel =
+        viewModel(factory = vmFactory { DocumentViewModel(ServiceLocator.repo) })
+
+    Archive_v2Theme {
+        Scaffold(
+            topBar = {
+                ArchiveTopBar(
+                    canNavigateBack = nav.previousBackStackEntry != null,
+                    onBack = { nav.navigateUp() },
+                    onLogoClick = { nav.navigate(Route.Main.route) },
+                    onAccountClick = { nav.navigate(Route.AuthProfile.route) }
+                )
+            },
+        ) { padding ->
+            NavHost(
+                navController = nav,
+                startDestination = Route.Main.route,
+                modifier = Modifier.padding(padding)
+            ) {
+                composable(Route.Main.route) {
+                    MainScreen(
+                        onOpenBooking = { nav.navigate(Route.BookingDate.route) },
+                        onOpenMyBookings = { nav.navigate(Route.MyBookings.route) },
+                        onOpenAuth = { nav.navigate(Route.AuthProfile.route) },
+                        onOpenDoc = { nav.navigate(Route.Document.build(it)) }
+                    )
+                }
+                composable(Route.BookingDate.route) {
+                    ReadingRoomDateScreen(
+                        vm = bookingVm,
+                        onNextToTime = { nav.navigate(Route.BookingTime.route) }
+                    )
+                }
+                composable(Route.BookingTime.route) {
+                    ReadingRoomTimeScreen(
+                        vm = bookingVm,
+                        onBackToCalendar = {
+                            nav.popBackStack(
+                                Route.BookingDate.route,
+                                inclusive = false
+                            )
+                        }
+                    )
+                }
+                composable(Route.MyBookings.route) { MyBookingsScreen(bookingVm) }
+                composable(Route.AuthProfile.route) { AuthProfileScreen(authVm) }
+                composable(Route.Document.route) { backStack ->
+                    val id = backStack.arguments?.getString(Route.Document.ArgDocId) ?: ""
+                    DocumentScreen(id, docVm)
+                }
+            }
+        }
+    }
+}
+
+private fun <T : ViewModel> vmFactory(block: () -> T) = object : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T = block() as T
+}
