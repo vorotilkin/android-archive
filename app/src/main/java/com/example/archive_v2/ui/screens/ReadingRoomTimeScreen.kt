@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +18,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.archive_v2.ui.components.buttons.ApplyButton
 import com.example.archive_v2.vm.ReadingRoomViewModel
 
 @Composable
@@ -44,17 +45,35 @@ fun ReadingRoomTimeScreen(
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             state.available.forEach { slot ->
-                AssistChip(
+                val isSelected = state.selectedSlot == slot
+                val isAvailable = state.confirmation == null
+                Button(
                     onClick = { vm.selectSlot(slot) },
-                    label = { Text("${slot.first} — ${slot.second}") },
-                    enabled = state.confirmation == null
-                )
+                    enabled = isAvailable,
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = when {
+                            isSelected -> androidx.compose.ui.graphics.Color(0xFF4D9EFF)
+                            !isAvailable -> androidx.compose.ui.graphics.Color.Gray
+                            else -> androidx.compose.ui.graphics.Color.White
+                        },
+                        contentColor = when {
+                            isSelected -> androidx.compose.ui.graphics.Color.White
+                            !isAvailable -> androidx.compose.ui.graphics.Color.White
+                            else -> MaterialTheme.colorScheme.primary
+                        }
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("${slot.first} — ${slot.second}")
+                }
             }
         }
 
-        if (state.selectedSlot != null && state.confirmation == null) {
-            Button(onClick = vm::confirm) { Text("Подтвердить запись") }
-        }
+        ApplyButton(
+            "Выбрать дату",
+            state.selectedSlot != null && state.confirmation == null,
+            vm::confirm
+        )
 
         state.confirmation?.let { b ->
             ElevatedCard {

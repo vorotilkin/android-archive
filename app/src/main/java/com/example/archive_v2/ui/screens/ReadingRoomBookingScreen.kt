@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.archive_v2.ui.components.buttons.ApplyButton
 import com.example.archive_v2.ui.theme.BlueLight
 import com.example.archive_v2.vm.ReadingRoomViewModel
 import kotlinx.datetime.Clock
@@ -123,19 +124,7 @@ fun ReadingRoomDateScreen(
             onSelect = { vm.selectDate(it) }
         )
 
-        Button(
-            enabled = state.selectedDate != null,
-            onClick = onNextToTime,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary
-            ),
-            shape = RoundedCornerShape(6.dp)
-        ) {
-            Text("Выбрать дату")
-        }
+        ApplyButton("Выбрать дату", state.selectedDate != null, onNextToTime)
 
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
