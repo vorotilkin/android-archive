@@ -120,12 +120,13 @@ fun ArchiveRoot() {
                     }
                 }
                 composable(Route.BookingTime.route) {
-                    ReadingRoomTimeScreen(bookingVm) {
-                        nav.popBackStack(
-                            Route.BookingDate.route,
-                            false
-                        )
-                    }
+                    ReadingRoomTimeScreen(
+                        vm = bookingVm,
+                        onBackToCalendar = { nav.popBackStack(Route.BookingDate.route, false) },
+                        onAuthRequired = {
+                            nav.navigate(Route.AuthGate.route)
+                        }
+                    )
                 }
                 composable(Route.MyBookings.route) { MyBookingsScreen(bookingVm) }
                 composable(Route.Document.route) { backStack ->

@@ -1,15 +1,28 @@
 package com.example.archive_v2.vm
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.archive_v2.data.ArchiveRepository
+import com.example.archive_v2.data.AuthRequiredException
 import com.example.archive_v2.data.Booking
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
 class ReadingRoomViewModel(private val repo: ArchiveRepository) : ViewModel() {
+    sealed class UiEvent {
+        data object AuthRequired : UiEvent()
+        data class Error(val message: String) : UiEvent()
+    }
+
+    private val _events = MutableSharedFlow<UiEvent>()
+    val events: SharedFlow<UiEvent> = _events
+
     data class UiState(
         val selectedDate: LocalDate? = null,
         val available: List<Pair<LocalTime, LocalTime>> = emptyList(),
@@ -41,16 +54,24 @@ class ReadingRoomViewModel(private val repo: ArchiveRepository) : ViewModel() {
 
     fun confirm() {
         val s = _state.value
-        val d =
-            s.selectedDate ?: run { _state.update { it.copy(error = "Не выбрана дата") }; return }
-        val slot =
-            s.selectedSlot ?: run { _state.update { it.copy(error = "Не выбрано время") }; return }
-        try {
-            val booking = repo.createBooking(d, slot.first, slot.second)
-            _state.update { it.copy(confirmation = booking, error = null) }
-            loadSlots(d)
-        } catch (e: Exception) {
-            _state.update { it.copy(error = e.message) }
+        val date = s.selectedDate ?: run {
+            _state.update { it.copy(error = "Не выбрана дата") }; return
+        }
+        val slot = s.selectedSlot ?: run {
+            _state.update { it.copy(error = "Не выбрано время") }; return
+        }
+
+        viewModelScope.launch {
+            try {
+                val booking = repo.createBooking(date, slot.first, slot.second)
+                _state.update { it.copy(confirmation = booking, error = null) }
+                loadSlots(date)
+            } catch (e: Exception) {
+                when (e) {
+                    is AuthRequiredException -> _events.emit(UiEvent.AuthRequired)
+                    else -> _state.update { it.copy(error = e.message) }
+                }
+            }
         }
     }
 

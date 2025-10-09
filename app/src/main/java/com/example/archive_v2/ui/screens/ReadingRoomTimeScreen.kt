@@ -20,17 +20,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.archive_v2.ui.components.buttons.ApplyButton
 import com.example.archive_v2.vm.ReadingRoomViewModel
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun ReadingRoomTimeScreen(
     vm: ReadingRoomViewModel,
-    onBackToCalendar: () -> Unit
+    onBackToCalendar: () -> Unit,
+    onAuthRequired: () -> Unit,
 ) {
     val state by vm.state.collectAsState()
     LaunchedEffect(Unit) { vm.ensureSlotsLoaded() }
 
+    // Подписка на события
+    LaunchedEffect(vm) {
+        vm.events.collectLatest { ev ->
+            when (ev) {
+                ReadingRoomViewModel.UiEvent.AuthRequired -> onAuthRequired()
+                is ReadingRoomViewModel.UiEvent.Error -> { /* опционально: показать Snackbar */
+                }
+            }
+        }
+    }
+
     if (state.selectedDate == null) {
-        // Если пришли без выбранной даты — возвращаем на календарь.
         LaunchedEffect(Unit) { onBackToCalendar() }
         return
     }

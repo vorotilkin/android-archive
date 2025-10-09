@@ -107,11 +107,7 @@ class FakeArchiveRepository : ArchiveRepository {
     }
 
     override fun createBooking(date: LocalDate, start: LocalTime, end: LocalTime): Booking {
-        val u = current ?: error("Необходим вход в систему")
-        // опционально: защититься от гонки — проверить, что слот ещё свободен
-        if (bookings.any { it.date == date && it.start == start && it.end == end }) {
-            error("Выбранный интервал уже занят")
-        }
+        val u = current ?: throw AuthRequiredException()
         val b = Booking(userId = u.id, date = date, start = start, end = end)
         bookings += b
         return b
@@ -127,3 +123,5 @@ class FakeArchiveRepository : ArchiveRepository {
     override fun news(): List<NewsCard> = newsData
     override fun documentById(id: String): Document? = docs.find { it.id == id }
 }
+
+class AuthRequiredException : IllegalStateException("AUTH_REQUIRED")
