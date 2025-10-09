@@ -126,9 +126,16 @@ fun ReadingRoomDateScreen(
         Button(
             enabled = state.selectedDate != null,
             onClick = onNextToTime,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-        ) { Text("Выбрать дату") }
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary
+            ),
+            shape = RoundedCornerShape(6.dp)
+        ) {
+            Text("Выбрать дату")
+        }
 
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
