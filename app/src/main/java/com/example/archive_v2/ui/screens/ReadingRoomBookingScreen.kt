@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.archive_v2.ui.theme.BlueLight
 import com.example.archive_v2.vm.ReadingRoomViewModel
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DatePeriod
@@ -86,7 +87,7 @@ fun ReadingRoomDateScreen(
                 Button(
                     onClick = { selectedTab = i },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (selected) MaterialTheme.colorScheme.secondary else Color.White,
+                        containerColor = if (selected) BlueLight else Color.White,
                         contentColor = if (selected) Color.White else Color.Black
                     ),
                     shape = RoundedCornerShape(12.dp),
@@ -125,8 +126,9 @@ fun ReadingRoomDateScreen(
         Button(
             enabled = state.selectedDate != null,
             onClick = onNextToTime,
-            modifier = Modifier.align(Alignment.End)
-        ) { Text("Выбрать время") }
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+        ) { Text("Выбрать дату") }
 
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
@@ -173,7 +175,7 @@ private fun CalendarMonthGrid(
                         val isEnabled = !date.isBefore(today)
                         val isToday = date == today
                         val bgColor = when {
-                            isSelected -> MaterialTheme.colorScheme.secondary
+                            isSelected -> BlueLight
                             else -> Color.Transparent
                         }
                         val textColor = when {
