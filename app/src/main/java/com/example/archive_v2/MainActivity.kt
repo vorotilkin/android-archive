@@ -16,12 +16,15 @@ import androidx.navigation.compose.rememberNavController
 import com.example.archive_v2.di.ServiceLocator
 import com.example.archive_v2.nav.Route
 import com.example.archive_v2.ui.components.ArchiveTopBar
+import com.example.archive_v2.ui.screens.AuthGateScreen
 import com.example.archive_v2.ui.screens.AuthProfileScreen
 import com.example.archive_v2.ui.screens.DocumentScreen
+import com.example.archive_v2.ui.screens.LoginScreen
 import com.example.archive_v2.ui.screens.MainScreen
 import com.example.archive_v2.ui.screens.MyBookingsScreen
 import com.example.archive_v2.ui.screens.ReadingRoomDateScreen
 import com.example.archive_v2.ui.screens.ReadingRoomTimeScreen
+import com.example.archive_v2.ui.screens.RegisterScreen
 import com.example.archive_v2.ui.theme.Archive_v2Theme
 import com.example.archive_v2.vm.AuthViewModel
 import com.example.archive_v2.vm.DocumentViewModel
@@ -52,7 +55,7 @@ fun ArchiveRoot() {
                     canNavigateBack = nav.previousBackStackEntry != null,
                     onBack = { nav.navigateUp() },
                     onLogoClick = { nav.navigate(Route.Main.route) },
-                    onAccountClick = { nav.navigate(Route.AuthProfile.route) }
+                    onAccountClick = { nav.navigate(Route.AuthGate.route) }
                 )
             },
         ) { padding ->
@@ -65,7 +68,7 @@ fun ArchiveRoot() {
                     MainScreen(
                         onOpenBooking = { nav.navigate(Route.BookingDate.route) },
                         onOpenMyBookings = { nav.navigate(Route.MyBookings.route) },
-                        onOpenAuth = { nav.navigate(Route.AuthProfile.route) },
+                        onOpenAuth = { nav.navigate(Route.AuthGate.route) },
                         onOpenDoc = { nav.navigate(Route.Document.build(it)) }
                     )
                 }
@@ -75,19 +78,56 @@ fun ArchiveRoot() {
                         onNextToTime = { nav.navigate(Route.BookingTime.route) }
                     )
                 }
-                composable(Route.BookingTime.route) {
-                    ReadingRoomTimeScreen(
-                        vm = bookingVm,
-                        onBackToCalendar = {
-                            nav.popBackStack(
-                                Route.BookingDate.route,
-                                inclusive = false
-                            )
+                // Auth
+                composable(Route.AuthGate.route) {
+                    AuthGateScreen(
+                        vm = authVm,
+                        onGoLogin = { nav.navigate(Route.Login.route) },
+                        onGoRegister = { nav.navigate(Route.Register.route) },
+                        onGoProfile = {
+                            nav.navigate(Route.Profile.route) {
+                                popUpTo(Route.AuthGate.route) { inclusive = true }
+                            }
                         }
                     )
                 }
+                composable(Route.Login.route) {
+                    LoginScreen(vm = authVm) {
+                        nav.navigate(Route.Profile.route) {
+                            popUpTo(Route.AuthGate.route) { inclusive = true }
+                        }
+                    }
+                }
+                composable(Route.Register.route) {
+                    RegisterScreen(vm = authVm) {
+                        nav.navigate(Route.Profile.route) {
+                            popUpTo(Route.AuthGate.route) { inclusive = true }
+                        }
+                    }
+                }
+                composable(Route.Profile.route) {
+                    AuthProfileScreen(
+                        vm = authVm,
+                        onOpenMyBookings = { nav.navigate(Route.MyBookings.route) })
+                }
+
+                // Бронирование и др.
+                composable(Route.BookingDate.route) {
+                    ReadingRoomDateScreen(bookingVm) {
+                        nav.navigate(
+                            Route.BookingTime.route
+                        )
+                    }
+                }
+                composable(Route.BookingTime.route) {
+                    ReadingRoomTimeScreen(bookingVm) {
+                        nav.popBackStack(
+                            Route.BookingDate.route,
+                            false
+                        )
+                    }
+                }
                 composable(Route.MyBookings.route) { MyBookingsScreen(bookingVm) }
-                composable(Route.AuthProfile.route) { AuthProfileScreen(authVm) }
                 composable(Route.Document.route) { backStack ->
                     val id = backStack.arguments?.getString(Route.Document.ArgDocId) ?: ""
                     DocumentScreen(id, docVm)
