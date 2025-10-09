@@ -6,13 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -27,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -39,6 +38,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlin.math.ceil
 
 @Composable
 fun ReadingRoomDateScreen(
@@ -151,71 +151,62 @@ private fun CalendarMonthGrid(
         repeat(offset) { add(null) }                // пустые до начала месяца
         repeat(daysInMonth) { i -> add(firstOfMonth.plus(DatePeriod(days = i))) }
     }
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(7),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    val rows = ceil(cells.size / 7.0).toInt()
+    Column(
         modifier = Modifier.fillMaxWidth()
     ) {
-        items(cells) { dateOrNull ->
-            DayCell(
-                date = dateOrNull,
-                today = today,
-                isSelected = dateOrNull != null && dateOrNull == selected,
-                isEnabled = dateOrNull?.let { d ->
-                    // Разрешаем только даты из будущего и сегодня (но только в пределах этого месяца)
-                    !d.isBefore(today)
-                } ?: false,
-                onClick = { d -> onSelect(d) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun DayCell(
-    date: LocalDate?,
-    today: LocalDate,
-    isSelected: Boolean,
-    isEnabled: Boolean,
-    onClick: (LocalDate) -> Unit
-) {
-    val shape = MaterialTheme.shapes.small
-    Box(
-        modifier = Modifier
-            .aspectRatio(1f)
-            .background(
-                when {
-                    date == null -> MaterialTheme.colorScheme.surface
-                    isSelected -> MaterialTheme.colorScheme.primaryContainer
-                    else -> MaterialTheme.colorScheme.surfaceVariant
-                },
-                shape
-            )
-            .then(
-                if (date != null && isEnabled)
-                    Modifier.clickable { onClick(date) }
-                else Modifier
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        if (date != null) {
-            val isToday = date == today
-            val textStyle = when {
-                isSelected -> MaterialTheme.typography.titleMedium
-                isToday -> MaterialTheme.typography.titleMedium
-                else -> MaterialTheme.typography.bodyLarge
+        repeat(rows) { rowIdx ->
+            Row(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                for (colIdx in 0 until 7) {
+                    val idx = rowIdx * 7 + colIdx
+                    val date = cells.getOrNull(idx)
+                    if (date == null) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(40.dp)
+                        )
+                    } else {
+                        val isSelected = date == selected
+                        val isEnabled = !date.isBefore(today)
+                        val isToday = date == today
+                        val bgColor = when {
+                            isSelected -> MaterialTheme.colorScheme.secondary
+                            else -> Color.Transparent
+                        }
+                        val textColor = when {
+                            !isEnabled -> Color.Gray
+                            isSelected -> Color.White
+                            else -> Color.Black
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(40.dp)
+                                .padding(2.dp)
+                                .clip(CircleShape)
+                                .background(bgColor)
+                                .then(
+                                    if (isEnabled)
+                                        Modifier.clickable { onSelect(date) }
+                                    else Modifier
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = date.dayOfMonth.toString(),
+                                color = textColor,
+                                style = when {
+                                    isSelected || isToday -> MaterialTheme.typography.titleMedium
+                                    else -> MaterialTheme.typography.bodyLarge
+                                }
+                            )
+                        }
+                    }
+                }
             }
-            val color = when {
-                !isEnabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
-                else -> MaterialTheme.colorScheme.onSurface
-            }
-            Text(
-                text = date.dayOfMonth.toString(),
-                style = textStyle,
-                color = color
-            )
         }
     }
 }
