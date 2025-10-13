@@ -15,6 +15,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.archive_v2.util.formatDateRu
+import com.example.archive_v2.util.formatTime
 import com.example.archive_v2.vm.ReadingRoomViewModel
 
 @Composable
@@ -40,8 +42,8 @@ fun MyBookingsScreen(vm: ReadingRoomViewModel) {
                 elevation = CardDefaults.elevatedCardElevation(defaultElevation = 0.dp) // без «затемнения»
             ) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("Дата: ${b.date}")
-                    Text("Время: ${b.start} — ${b.end}")
+                    Text("Дата: ${formatDateRu(b.date)}")
+                    Text("Время: ${formatTime(b.start)} — ${formatTime(b.end)}")
                 }
             }
         }

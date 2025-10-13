@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.archive_v2.ui.components.buttons.ApplyButton
+import com.example.archive_v2.util.formatDateRu
 import com.example.archive_v2.vm.ReadingRoomViewModel
 import kotlinx.coroutines.flow.collectLatest
 
@@ -56,7 +57,10 @@ fun ReadingRoomTimeScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Выберите время на ${state.selectedDate}", style = MaterialTheme.typography.titleLarge)
+        Text(
+            "Выберите время на ${formatDateRu(state.selectedDate!!)}",
+            style = MaterialTheme.typography.titleLarge
+        )
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             state.available.forEach { slot ->

@@ -27,9 +27,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.example.archive_v2.util.formatDateRu
+import com.example.archive_v2.util.formatTime
 import com.example.archive_v2.vm.ReadingRoomViewModel
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 
 @Composable
 fun BookingSuccessScreen(
@@ -136,14 +136,3 @@ fun BookingSuccessScreen(
 }
 
 private val BlueAccent = Color(0xFF4D9EFF)
-
-private fun formatDateRu(d: LocalDate): String {
-    val months = listOf(
-        "января", "февраля", "марта", "апреля", "мая", "июня",
-        "июля", "августа", "сентября", "октября", "ноября", "декабря"
-    )
-    return "${d.dayOfMonth} ${months[d.monthNumber - 1]} ${d.year}"
-}
-
-private fun formatTime(t: LocalTime): String =
-    "%02d:%02d".format(t.hour, t.minute)
