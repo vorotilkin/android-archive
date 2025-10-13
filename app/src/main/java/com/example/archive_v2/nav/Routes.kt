@@ -19,4 +19,9 @@ sealed class Route(val route: String) {
         fun build(docId: String) = "document/$docId"
         const val ArgDocId = "docId"
     }
+
+    data object BookingSuccess : Route("booking_success/{bookingId}") {
+        fun build(bookingId: String) = "booking_success/$bookingId"
+        const val ArgBookingId = "bookingId"
+    }
 }

@@ -18,6 +18,7 @@ class ReadingRoomViewModel(private val repo: ArchiveRepository) : ViewModel() {
     sealed class UiEvent {
         data object AuthRequired : UiEvent()
         data class Error(val message: String) : UiEvent()
+        data class BookingConfirmed(val bookingId: String) : UiEvent()
     }
 
     private val _events = MutableSharedFlow<UiEvent>()
@@ -52,24 +53,30 @@ class ReadingRoomViewModel(private val repo: ArchiveRepository) : ViewModel() {
         _state.update { it.copy(selectedSlot = slot) }
     }
 
+    fun bookingById(id: String) = repo.bookingById(id)
+
     fun confirm() {
         val s = _state.value
-        val date = s.selectedDate ?: run {
-            _state.update { it.copy(error = "Не выбрана дата") }; return
-        }
-        val slot = s.selectedSlot ?: run {
-            _state.update { it.copy(error = "Не выбрано время") }; return
-        }
+        val date = s.selectedDate
+        val slot = s.selectedSlot
 
         viewModelScope.launch {
+            if (date == null) {
+                _events.emit(UiEvent.Error("Не выбрана дата"))
+                return@launch
+            }
+            if (slot == null) {
+                _events.emit(UiEvent.Error("Не выбрано время"))
+                return@launch
+            }
+
             try {
                 val booking = repo.createBooking(date, slot.first, slot.second)
-                _state.update { it.copy(confirmation = booking, error = null) }
-                loadSlots(date)
+                _events.emit(UiEvent.BookingConfirmed(booking.id))  // потом навигация на success
             } catch (e: Exception) {
                 when (e) {
                     is AuthRequiredException -> _events.emit(UiEvent.AuthRequired)
-                    else -> _state.update { it.copy(error = e.message) }
+                    else -> _events.emit(UiEvent.Error(e.message ?: "Ошибка"))
                 }
             }
         }

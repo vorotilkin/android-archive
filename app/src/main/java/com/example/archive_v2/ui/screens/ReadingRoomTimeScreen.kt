@@ -11,6 +11,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,20 +28,22 @@ fun ReadingRoomTimeScreen(
     vm: ReadingRoomViewModel,
     onBackToCalendar: () -> Unit,
     onAuthRequired: () -> Unit,
+    onSuccess: (String) -> Unit,   // <-- новый колбэк
+    snackbarHostState: SnackbarHostState? = null
 ) {
     val state by vm.state.collectAsState()
-    LaunchedEffect(Unit) { vm.ensureSlotsLoaded() }
 
-    // Подписка на события
     LaunchedEffect(vm) {
         vm.events.collectLatest { ev ->
             when (ev) {
+                is ReadingRoomViewModel.UiEvent.BookingConfirmed -> onSuccess(ev.bookingId)
                 ReadingRoomViewModel.UiEvent.AuthRequired -> onAuthRequired()
-                is ReadingRoomViewModel.UiEvent.Error -> { /* опционально: показать Snackbar */
-                }
+                is ReadingRoomViewModel.UiEvent.Error ->
+                    snackbarHostState?.showSnackbar(ev.message)
             }
         }
     }
+
 
     if (state.selectedDate == null) {
         LaunchedEffect(Unit) { onBackToCalendar() }

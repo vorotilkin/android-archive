@@ -16,6 +16,7 @@ interface ArchiveRepository {
     // booking
     fun availableSlots(date: LocalDate): List<Pair<LocalTime, LocalTime>>
     fun createBooking(date: LocalDate, start: LocalTime, end: LocalTime): Booking
+    fun bookingById(id: String): Booking?
     fun myBookings(): List<Booking>
 
     // content
@@ -113,6 +114,8 @@ class FakeArchiveRepository : ArchiveRepository {
         return b
     }
 
+    override fun bookingById(id: String): Booking? = bookings.find { it.id == id }
+    
     override fun myBookings(): List<Booking> {
         val u = current ?: return emptyList()
         return bookings.filter { it.userId == u.id }.sortedBy { it.date }

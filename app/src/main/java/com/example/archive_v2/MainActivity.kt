@@ -18,6 +18,7 @@ import com.example.archive_v2.nav.Route
 import com.example.archive_v2.ui.components.ArchiveTopBar
 import com.example.archive_v2.ui.screens.AuthGateScreen
 import com.example.archive_v2.ui.screens.AuthProfileScreen
+import com.example.archive_v2.ui.screens.BookingSuccessScreen
 import com.example.archive_v2.ui.screens.DocumentScreen
 import com.example.archive_v2.ui.screens.LoginScreen
 import com.example.archive_v2.ui.screens.MainScreen
@@ -123,8 +124,19 @@ fun ArchiveRoot() {
                     ReadingRoomTimeScreen(
                         vm = bookingVm,
                         onBackToCalendar = { nav.popBackStack(Route.BookingDate.route, false) },
-                        onAuthRequired = {
-                            nav.navigate(Route.AuthGate.route)
+                        onAuthRequired = { nav.navigate(Route.AuthGate.route) },
+                        onSuccess = { id -> nav.navigate(Route.BookingSuccess.build(id)) },
+                    )
+                }
+
+                composable(Route.BookingSuccess.route) { backStack ->
+                    val id = backStack.arguments?.getString(Route.BookingSuccess.ArgBookingId) ?: ""
+                    BookingSuccessScreen(
+                        bookingId = id,
+                        vm = bookingVm,
+                        onBackToCalendar = {
+                            // Возврат к календарю (оставим историю дат/времени)
+                            nav.popBackStack(Route.BookingDate.route, false)
                         }
                     )
                 }
