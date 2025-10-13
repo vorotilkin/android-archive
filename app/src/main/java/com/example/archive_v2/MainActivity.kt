@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -14,6 +15,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.archive_v2.di.ServiceLocator
 import com.example.archive_v2.nav.Route
@@ -51,12 +53,17 @@ fun ArchiveRoot() {
     val docVm: DocumentViewModel =
         viewModel(factory = vmFactory { DocumentViewModel(ServiceLocator.repo) })
 
+    val backStackEntry by nav.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+    val canNavigateBack = currentRoute != Route.Main.route   // мы не на главном → показать стрелку
+
+
     Archive_v2Theme {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 ArchiveTopBar(
-                    canNavigateBack = nav.previousBackStackEntry != null,
+                    canNavigateBack = canNavigateBack,
                     onBack = { nav.navigateUp() },
                     onLogoClick = { nav.navigate(Route.Main.route) },
                     onAccountClick = { nav.navigate(Route.AuthGate.route) }
