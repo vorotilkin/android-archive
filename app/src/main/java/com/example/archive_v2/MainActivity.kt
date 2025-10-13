@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -18,12 +19,12 @@ import com.example.archive_v2.di.ServiceLocator
 import com.example.archive_v2.nav.Route
 import com.example.archive_v2.ui.components.ArchiveTopBar
 import com.example.archive_v2.ui.screens.AuthGateScreen
-import com.example.archive_v2.ui.screens.AuthProfileScreen
 import com.example.archive_v2.ui.screens.BookingSuccessScreen
 import com.example.archive_v2.ui.screens.DocumentScreen
 import com.example.archive_v2.ui.screens.LoginScreen
 import com.example.archive_v2.ui.screens.MainScreen
 import com.example.archive_v2.ui.screens.MyBookingsScreen
+import com.example.archive_v2.ui.screens.ProfileScreen
 import com.example.archive_v2.ui.screens.ReadingRoomDateScreen
 import com.example.archive_v2.ui.screens.ReadingRoomTimeScreen
 import com.example.archive_v2.ui.screens.RegisterScreen
@@ -109,9 +110,17 @@ fun ArchiveRoot() {
                     }
                 }
                 composable(Route.Profile.route) {
-                    AuthProfileScreen(
+                    ProfileScreen(
                         vm = authVm,
-                        onOpenMyBookings = { nav.navigate(Route.MyBookings.route) })
+                        onOpenMyBookings = { nav.navigate(Route.MyBookings.route) },
+                        onLoggedOut = {
+                            nav.navigate(Route.AuthGate.route) {
+                                popUpTo(nav.graph.findStartDestination().id) { saveState = false }
+                                launchSingleTop = true
+                                restoreState = false
+                            }
+                        }
+                    )
                 }
 
                 // Бронирование и др.
