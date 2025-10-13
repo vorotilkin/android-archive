@@ -57,22 +57,23 @@ class ReadingRoomViewModel(private val repo: ArchiveRepository) : ViewModel() {
 
     fun confirm() {
         val s = _state.value
-        val date = s.selectedDate
-        val slot = s.selectedSlot
-
         viewModelScope.launch {
-            if (date == null) {
-                _events.emit(UiEvent.Error("Не выбрана дата"))
-                return@launch
+            val date = s.selectedDate ?: run {
+                _events.emit(UiEvent.Error("Не выбрана дата")); return@launch
             }
-            if (slot == null) {
-                _events.emit(UiEvent.Error("Не выбрано время"))
-                return@launch
+            val slot = s.selectedSlot ?: run {
+                _events.emit(UiEvent.Error("Не выбрано время")); return@launch
             }
 
             try {
                 val booking = repo.createBooking(date, slot.first, slot.second)
-                _events.emit(UiEvent.BookingConfirmed(booking.id))  // потом навигация на success
+
+                // ВАЖНО: сразу очищаем выбранный слот и обновляем доступные
+                _state.update { it.copy(selectedSlot = null) }
+                loadSlots(date)
+
+                // Навигация на экран успеха
+                _events.emit(UiEvent.BookingConfirmed(booking.id))
             } catch (e: Exception) {
                 when (e) {
                     is AuthRequiredException -> _events.emit(UiEvent.AuthRequired)
