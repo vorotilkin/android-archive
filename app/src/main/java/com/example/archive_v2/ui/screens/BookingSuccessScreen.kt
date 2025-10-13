@@ -1,6 +1,5 @@
 package com.example.archive_v2.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +14,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,17 +39,18 @@ fun BookingSuccessScreen(
 ) {
     val booking = remember(bookingId) { vm.bookingById(bookingId) }
 
-    Surface(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        color = MaterialTheme.colorScheme.surfaceVariant
-    ) {
+    // Светлый фон страницы, как в макете
+    val pageBg = Color(0xFFF5F6F8) // можешь подправить под свой токен
+
+    // Не используем тёмный surface сверху — задаём фон у Scaffold
+    Scaffold(
+        containerColor = pageBg
+    ) { padding ->
         if (booking == null) {
-            // Фоллбэк
             Column(
                 Modifier
                     .fillMaxSize()
+                    .padding(padding)
                     .padding(16.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -58,30 +59,28 @@ fun BookingSuccessScreen(
                 Spacer(Modifier.height(12.dp))
                 Button(onClick = onBackToCalendar) { Text("Вернуться к календарю") }
             }
-            return@Surface
+            return@Scaffold
         }
 
         Column(
             Modifier
                 .fillMaxSize()
+                .padding(padding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Белая карточка с большим чекмарком
+            // ВНУТРЕННЯЯ БЕЛАЯ КАРТОЧКА
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 1.dp,
+                color = Color.White,               // фиксируем белый фон
+                tonalElevation = 0.dp,             // без «тонирования»
                 shadowElevation = 0.dp
             ) {
-                Column(
-                    Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp)
-                ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     Text(
-                        text = buildAnnotatedString {
+                        buildAnnotatedString {
                             append("Вы успешно записаны\nна ")
                             withStyle(
                                 SpanStyle(
