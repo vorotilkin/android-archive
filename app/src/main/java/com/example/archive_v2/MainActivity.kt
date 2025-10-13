@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -51,6 +52,7 @@ fun ArchiveRoot() {
 
     Archive_v2Theme {
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 ArchiveTopBar(
                     canNavigateBack = nav.previousBackStackEntry != null,
