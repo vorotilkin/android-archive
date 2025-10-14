@@ -23,9 +23,11 @@ import com.example.archive_v2.ui.components.ArchiveTopBar
 import com.example.archive_v2.ui.screens.AuthGateScreen
 import com.example.archive_v2.ui.screens.BookingSuccessScreen
 import com.example.archive_v2.ui.screens.DocumentScreen
+import com.example.archive_v2.ui.screens.FundDetailsScreen
 import com.example.archive_v2.ui.screens.LoginScreen
 import com.example.archive_v2.ui.screens.MainScreen
 import com.example.archive_v2.ui.screens.MyBookingsScreen
+import com.example.archive_v2.ui.screens.PdfViewerScreen
 import com.example.archive_v2.ui.screens.ProfileScreen
 import com.example.archive_v2.ui.screens.ReadingRoomDateScreen
 import com.example.archive_v2.ui.screens.ReadingRoomTimeScreen
@@ -80,7 +82,7 @@ fun ArchiveRoot() {
                         onOpenBooking = { nav.navigate(Route.BookingDate.route) },
                         onOpenMyBookings = { nav.navigate(Route.MyBookings.route) },
                         onOpenAuth = { nav.navigate(Route.AuthGate.route) },
-                        onOpenDoc = { nav.navigate(Route.Document.build(it)) }
+                        onOpenDoc = { fundId -> nav.navigate(Route.FundDetails.build(fundId)) }
                     )
                 }
                 composable(Route.BookingDate.route) {
@@ -162,6 +164,18 @@ fun ArchiveRoot() {
                 composable(Route.Document.route) { backStack ->
                     val id = backStack.arguments?.getString(Route.Document.ArgDocId) ?: ""
                     DocumentScreen(id, docVm)
+                }
+                composable(Route.FundDetails.route) { backStack ->
+                    val fundId = backStack.arguments?.getString(Route.FundDetails.ArgFundId) ?: ""
+                    FundDetailsScreen(
+                        fundId = fundId,
+                        onOpenPdf = { fileId -> nav.navigate(Route.PdfViewer.build(fileId)) }
+                    )
+                }
+
+                composable(Route.PdfViewer.route) { backStack ->
+                    val fileId = backStack.arguments?.getString(Route.PdfViewer.ArgFundFileId) ?: ""
+                    PdfViewerScreen(fundFileId = fileId)
                 }
             }
         }

@@ -23,10 +23,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.archive_v2.R
 import com.example.archive_v2.data.FundCard
 import com.example.archive_v2.data.NewsCard
 import com.example.archive_v2.di.ServiceLocator
 import com.example.archive_v2.ui.components.Footer
+import com.example.archive_v2.ui.components.FundHeroCard
 
 @Composable
 fun MainScreen(
@@ -41,17 +43,9 @@ fun MainScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-//        contentPadding = PaddingValues(horizontal = 32.dp, vertical = 0.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-//            Column(
-//                modifier = Modifier
-//                    .fillMaxSize()
-////                    .verticalScroll(rememberScrollState())
-//                    .background(Color(0xFFF5F6F8)) // светлый фон
-//                    .padding(horizontal = 16.dp)
-//            ) {
             SectionTitle(text = "Центр документации")
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -97,7 +91,23 @@ fun MainScreen(
         item { SectionTitle("Фонды") }
 
 
-        items(funds) { f -> FundCardItem(f) { onOpenDoc("d1") } }
+//        items(funds) { f -> FundCardItem(f) { onOpenDoc("d1") } }
+
+        items(funds) { f ->
+            val imageRes = when (f.id) {
+                "f1" -> R.drawable.fund_f1
+                "f2" -> R.drawable.fund_f2
+                "f3" -> R.drawable.fund_f3
+                "f4" -> R.drawable.fund_f4
+                else -> R.drawable.fund_f1
+            }
+            FundHeroCard(
+                title = f.title,
+                imageRes = imageRes,
+                onOpen = { onOpenDoc(f.id) } // переиспользуем лямбду, но теперь передадим fundId
+            )
+        }
+
 
         item { SectionTitle("Новости") }
         items(news) { n -> NewsCardItem(n) { /* переход к списку новостей */ } }

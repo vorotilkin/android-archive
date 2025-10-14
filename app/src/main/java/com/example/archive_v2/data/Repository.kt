@@ -1,5 +1,6 @@
 package com.example.archive_v2.data
 
+import com.example.archive_v2.R
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import java.util.UUID
@@ -23,6 +24,9 @@ interface ArchiveRepository {
     fun funds(): List<FundCard>
     fun news(): List<NewsCard>
     fun documentById(id: String): Document?
+
+    fun fundFiles(fundId: String): List<FundFile>
+    fun fundFileById(id: String): FundFile?
 }
 
 class FakeArchiveRepository : ArchiveRepository {
@@ -115,7 +119,7 @@ class FakeArchiveRepository : ArchiveRepository {
     }
 
     override fun bookingById(id: String): Booking? = bookings.find { it.id == id }
-    
+
     override fun myBookings(): List<Booking> {
         val u = current ?: return emptyList()
         return bookings.filter { it.userId == u.id }.sortedBy { it.date }
@@ -125,6 +129,38 @@ class FakeArchiveRepository : ArchiveRepository {
     override fun funds(): List<FundCard> = fundsData
     override fun news(): List<NewsCard> = newsData
     override fun documentById(id: String): Document? = docs.find { it.id == id }
+
+    private val fundFilesData = listOf(
+        FundFile(
+            id = "ff1", fundId = "f1",
+            title = "Справочник по фондам (PDF)",
+            description = "Краткое описание структуры фондов",
+            url = "",
+            resId = R.raw.guide
+        ),
+        FundFile(
+            id = "ff2", fundId = "f1",
+            title = "Перечень фондов (PDF)",
+            description = "Актуальный перечень",
+            url = "",
+            resId = R.raw.fund_list
+        ),
+        // при необходимости: удалённые файлы по URL
+        FundFile(
+            id = "ff3", fundId = "f1",
+            title = "Положение о фондах (онлайн)",
+            description = "Откроется по сети",
+            url = "https://cdn2.static1-sima-land.com/files/instruction/Pravila-ekspluatacii-Intex_6560-2021_6560.pdf",
+            resId = null
+        )
+    )
+
+
+    override fun fundFiles(fundId: String): List<FundFile> =
+        fundFilesData.filter { it.fundId == fundId }
+
+    override fun fundFileById(id: String): FundFile? =
+        fundFilesData.find { it.id == id }
 }
 
 class AuthRequiredException : IllegalStateException("AUTH_REQUIRED")
