@@ -2,7 +2,6 @@ package com.example.archive_v2.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,10 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardColors
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -24,18 +20,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.archive_v2.R
-import com.example.archive_v2.data.FundCard
-import com.example.archive_v2.data.NewsCard
 import com.example.archive_v2.di.ServiceLocator
 import com.example.archive_v2.ui.components.Footer
 import com.example.archive_v2.ui.components.FundHeroCard
+import com.example.archive_v2.ui.components.NewsCardItem
 
 @Composable
 fun MainScreen(
     onOpenBooking: () -> Unit,
     onOpenMyBookings: () -> Unit,
     onOpenAuth: () -> Unit,
-    onOpenDoc: (String) -> Unit
+    onOpenDoc: (String) -> Unit,
+    onOpenNews: (String) -> Unit,
 ) {
     val repo = ServiceLocator.repo
     val funds = repo.funds()
@@ -90,9 +86,6 @@ fun MainScreen(
 
         item { SectionTitle("Фонды") }
 
-
-//        items(funds) { f -> FundCardItem(f) { onOpenDoc("d1") } }
-
         items(funds) { f ->
             val imageRes = when (f.id) {
                 "f1" -> R.drawable.fund_f1
@@ -110,7 +103,21 @@ fun MainScreen(
 
 
         item { SectionTitle("Новости") }
-        items(news) { n -> NewsCardItem(n) { /* переход к списку новостей */ } }
+        items(news) { n ->
+            val img = when (n.id) {
+                "n1" -> R.drawable.news_n1
+                "n2" -> R.drawable.news_n2
+                else -> R.drawable.news_n1
+            }
+
+            NewsCardItem(
+                title = n.title,
+                date = n.date,
+                excerpt = n.excerpt,
+                imageRes = img,
+                onOpen = { onOpenNews(n.id) }
+            )
+        }
 
         item { Footer() }
     }
@@ -126,47 +133,26 @@ private fun SectionTitle(text: String) {
     )
 }
 
-@Composable
-private fun FundCardItem(item: FundCard, onOpen: () -> Unit) {
-    ElevatedCard(
-        onClick = onOpen, modifier = Modifier
-            .padding(horizontal = 16.dp)
-            .fillMaxWidth(),
-        colors = CardColors(
-            containerColor = Color.White,
-            contentColor = Color(0xFF2B63B5),
-            Color.White,
-            Color(0xFF2B63B5)
-        )
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(item.title, style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
-            Text("Перейти", style = MaterialTheme.typography.labelLarge)
-        }
-    }
-}
-
-@Composable
-private fun NewsCardItem(item: NewsCard, onOpen: () -> Unit) {
-    ElevatedCard(
-        onClick = onOpen, modifier = Modifier
-            .padding(horizontal = 16.dp)
-            .fillMaxWidth(),
-        colors = CardColors(
-            containerColor = Color.White,
-            contentColor = Color(0xFF2B63B5),
-            Color.White,
-            Color(0xFF2B63B5)
-        )
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(item.title, style = MaterialTheme.typography.titleMedium)
-            Text(item.date, style = MaterialTheme.typography.labelMedium)
-            Spacer(Modifier.height(8.dp))
-            Text(item.excerpt, style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = onOpen) { Text("Перейти к новости") }
-        }
-    }
-}
+//@Composable
+//private fun NewsCardItem(item: NewsCard, onOpen: () -> Unit) {
+//    ElevatedCard(
+//        onClick = onOpen, modifier = Modifier
+//            .padding(horizontal = 16.dp)
+//            .fillMaxWidth(),
+//        colors = CardColors(
+//            containerColor = Color.White,
+//            contentColor = Color(0xFF2B63B5),
+//            Color.White,
+//            Color(0xFF2B63B5)
+//        )
+//    ) {
+//        Column(Modifier.padding(16.dp)) {
+//            Text(item.title, style = MaterialTheme.typography.titleMedium)
+//            Text(item.date, style = MaterialTheme.typography.labelMedium)
+//            Spacer(Modifier.height(8.dp))
+//            Text(item.excerpt, style = MaterialTheme.typography.bodyMedium)
+//            Spacer(Modifier.height(8.dp))
+//            OutlinedButton(onClick = onOpen) { Text("Перейти к новости") }
+//        }
+//    }
+//}

@@ -23,6 +23,8 @@ interface ArchiveRepository {
     // content
     fun funds(): List<FundCard>
     fun news(): List<NewsCard>
+    fun newsById(id: String): NewsCard?
+    fun newsBody(id: String): String
     fun documentById(id: String): Document?
 
     fun fundFiles(fundId: String): List<FundFile>
@@ -161,6 +163,21 @@ class FakeArchiveRepository : ArchiveRepository {
 
     override fun fundFileById(id: String): FundFile? =
         fundFilesData.find { it.id == id }
+
+    override fun newsById(id: String): NewsCard? = newsData.find { it.id == id }
+
+    override fun newsBody(id: String): String = when (id) {
+        "n1" -> """
+        В Уральском государственном военно-историческом музее продолжает работу экспозиция архивных фотографий...
+        Здесь может быть большой текст новости с абзацами, подзаголовками и т.п.
+    """.trimIndent()
+
+        "n2" -> """
+        Сотрудники ЦДООСО приняли участие во Всероссийской научно-практической конференции...
+    """.trimIndent()
+
+        else -> "Текст новости в разработке."
+    }
 }
 
 class AuthRequiredException : IllegalStateException("AUTH_REQUIRED")

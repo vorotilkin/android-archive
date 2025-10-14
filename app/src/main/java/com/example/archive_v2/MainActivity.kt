@@ -27,6 +27,7 @@ import com.example.archive_v2.ui.screens.FundDetailsScreen
 import com.example.archive_v2.ui.screens.LoginScreen
 import com.example.archive_v2.ui.screens.MainScreen
 import com.example.archive_v2.ui.screens.MyBookingsScreen
+import com.example.archive_v2.ui.screens.NewsDetailsScreen
 import com.example.archive_v2.ui.screens.PdfViewerScreen
 import com.example.archive_v2.ui.screens.ProfileScreen
 import com.example.archive_v2.ui.screens.ReadingRoomDateScreen
@@ -82,7 +83,8 @@ fun ArchiveRoot() {
                         onOpenBooking = { nav.navigate(Route.BookingDate.route) },
                         onOpenMyBookings = { nav.navigate(Route.MyBookings.route) },
                         onOpenAuth = { nav.navigate(Route.AuthGate.route) },
-                        onOpenDoc = { fundId -> nav.navigate(Route.FundDetails.build(fundId)) }
+                        onOpenDoc = { fundId -> nav.navigate(Route.FundDetails.build(fundId)) },
+                        onOpenNews = { nav.navigate(Route.NewsDetails.build(it)) }
                     )
                 }
                 composable(Route.BookingDate.route) {
@@ -172,10 +174,13 @@ fun ArchiveRoot() {
                         onOpenPdf = { fileId -> nav.navigate(Route.PdfViewer.build(fileId)) }
                     )
                 }
-
                 composable(Route.PdfViewer.route) { backStack ->
                     val fileId = backStack.arguments?.getString(Route.PdfViewer.ArgFundFileId) ?: ""
                     PdfViewerScreen(fundFileId = fileId)
+                }
+                composable(Route.NewsDetails.route) { backStack ->
+                    val id = backStack.arguments?.getString(Route.NewsDetails.ArgNewsId) ?: ""
+                    NewsDetailsScreen(newsId = id)
                 }
             }
         }
