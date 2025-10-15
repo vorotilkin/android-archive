@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.archive_v2"
+    namespace = "com.example.archive"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.archive_v2"
+        applicationId = "com.example.archive"
         minSdk = 33
         targetSdk = 36
         versionCode = 1

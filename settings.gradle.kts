@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "archive_v2"
+rootProject.name = "archive"
 include(":app")
  
