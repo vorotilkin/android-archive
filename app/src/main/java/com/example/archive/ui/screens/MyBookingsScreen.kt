@@ -26,20 +26,19 @@ fun MyBookingsScreen(vm: ReadingRoomViewModel) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(0.dp) // padding внутри contentPadding
-            .background(MaterialTheme.colorScheme.background), // <- светлый фон страницы
+            .padding(0.dp)
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { Text("Мои записи", style = MaterialTheme.typography.titleLarge) }
         items(list) { b ->
             ElevatedCard(
-                // Делаем карточку белой и без тонального оверлея
                 colors = CardDefaults.elevatedCardColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ),
-                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 0.dp) // без «затемнения»
+                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 0.dp)
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Text("Дата: ${formatDateRu(b.date)}")

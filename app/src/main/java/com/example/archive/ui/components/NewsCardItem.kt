@@ -35,7 +35,7 @@ fun NewsCardItem(
             .padding(horizontal = 16.dp)
             .fillMaxWidth(),
         shape = shape,
-        color = MaterialTheme.colorScheme.surface,       // белая карточка
+        color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp
     ) {
         Column(Modifier.padding(16.dp)) {

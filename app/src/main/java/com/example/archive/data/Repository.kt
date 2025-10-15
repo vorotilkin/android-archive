@@ -9,7 +9,6 @@ interface ArchiveRepository {
     // auth
     fun currentUser(): User?
 
-    /** Регистрация. Пароль опционален для обратной совместимости. */
     fun register(fullName: String, phone: String, email: String, password: String = ""): User
     fun login(email: String, password: String): User
     fun logout()
@@ -39,7 +38,6 @@ class FakeArchiveRepository : ArchiveRepository {
     /** Все бронирования всех пользователей */
     private val bookings = mutableListOf<Booking>()
 
-    // ---- Контент (как просил, ничего не удаляю) ----
     private val fundsData = listOf(
         FundCard("f1", "Краткий справочник по фондам"),
         FundCard("f2", "Фонды личного происхождения ЧДООСО"),
@@ -65,7 +63,6 @@ class FakeArchiveRepository : ArchiveRepository {
         Document("d2", "Альбом фотографий цеха", "Снимки 1950-х", fileUrl = null)
     )
 
-    // ---- Auth ----
     override fun currentUser(): User? = current
 
     override fun register(fullName: String, phone: String, email: String, password: String): User {
@@ -95,9 +92,7 @@ class FakeArchiveRepository : ArchiveRepository {
         current = null
     }
 
-    // ---- Booking ----
     override fun availableSlots(date: LocalDate): List<Pair<LocalTime, LocalTime>> {
-        // простые слоты: 08:30–11:00, 11:00–13:00, 14:00–15:30, 15:30–17:00
         fun slot(h1: Int, m1: Int, h2: Int, m2: Int) =
             LocalTime(hour = h1, minute = m1) to LocalTime(hour = h2, minute = m2)
 
@@ -107,7 +102,7 @@ class FakeArchiveRepository : ArchiveRepository {
             slot(14, 0, 15, 30),
             slot(15, 30, 17, 0),
         )
-        // занятый = занесён в bookings на ту же дату и интервал
+
         return all.filter { pair ->
             bookings.none { it.date == date && it.start == pair.first && it.end == pair.second }
         }
@@ -147,7 +142,7 @@ class FakeArchiveRepository : ArchiveRepository {
             url = "",
             resId = R.raw.fund_list
         ),
-        // при необходимости: удалённые файлы по URL
+
         FundFile(
             id = "ff3", fundId = "f1",
             title = "Положение о фондах (онлайн)",

@@ -39,10 +39,8 @@ fun BookingSuccessScreen(
 ) {
     val booking = remember(bookingId) { vm.bookingById(bookingId) }
 
-    // Светлый фон страницы, как в макете
-    val pageBg = Color(0xFFF5F6F8) // можешь подправить под свой токен
+    val pageBg = Color(0xFFF5F6F8)
 
-    // Не используем тёмный surface сверху — задаём фон у Scaffold
     Scaffold(
         containerColor = pageBg
     ) { padding ->
@@ -70,12 +68,11 @@ fun BookingSuccessScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // ВНУТРЕННЯЯ БЕЛАЯ КАРТОЧКА
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                color = Color.White,               // фиксируем белый фон
-                tonalElevation = 0.dp,             // без «тонирования»
+                color = Color.White,
+                tonalElevation = 0.dp,
                 shadowElevation = 0.dp
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {

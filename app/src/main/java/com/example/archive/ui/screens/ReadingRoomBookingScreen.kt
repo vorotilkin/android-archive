@@ -62,7 +62,6 @@ fun ReadingRoomDateScreen(
     var selectedTab by remember { mutableStateOf(0) }
     val selectedYm = months[selectedTab]
 
-    // если выбрали дату из другого месяца — подсветим её, но таб тоже можно автопереключить
     LaunchedEffect(state.selectedDate) {
         val d = state.selectedDate ?: return@LaunchedEffect
         val ymOfSelected = YearMonth(d.year, d.monthNumber)
@@ -130,8 +129,6 @@ fun ReadingRoomDateScreen(
     }
 }
 
-/* -------------------- Вспомогательные вещи -------------------- */
-
 private data class YearMonth(val year: Int, val monthNumber: Int)
 
 @Composable
@@ -143,10 +140,9 @@ private fun CalendarMonthGrid(
 ) {
     val firstOfMonth = LocalDate(ym.year, ym.monthNumber, 1)
     val daysInMonth = firstOfMonth.lengthOfMonth()
-    // смещение: 0=Пн ... 6=Вс
-    val offset = ((firstOfMonth.dayOfWeek.ordinal /* MONDAY=0 */) % 7)
+    val offset = ((firstOfMonth.dayOfWeek.ordinal) % 7)
     val cells: List<LocalDate?> = buildList {
-        repeat(offset) { add(null) }                // пустые до начала месяца
+        repeat(offset) { add(null) }
         repeat(daysInMonth) { i -> add(firstOfMonth.plus(DatePeriod(days = i))) }
     }
     val rows = ceil(cells.size / 7.0).toInt()
@@ -209,14 +205,13 @@ private fun CalendarMonthGrid(
     }
 }
 
-/** Сколько дней в месяце у LocalDate(год,месяц,1) */
 private fun LocalDate.lengthOfMonth(): Int {
     val first = this
     val firstNext = if (monthNumber == 12)
         LocalDate(year + 1, 1, 1)
     else
         LocalDate(year, monthNumber + 1, 1)
-    return first.daysUntil(firstNext) // <- вот так
+    return first.daysUntil(firstNext)
 }
 
 private fun YearMonth.labelRu(): String {

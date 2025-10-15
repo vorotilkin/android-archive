@@ -58,7 +58,7 @@ fun ArchiveRoot() {
 
     val backStackEntry by nav.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val canNavigateBack = currentRoute != Route.Main.route   // мы не на главном → показать стрелку
+    val canNavigateBack = currentRoute != Route.Main.route
 
 
     ArchiveTheme {
@@ -157,7 +157,6 @@ fun ArchiveRoot() {
                         bookingId = id,
                         vm = bookingVm,
                         onBackToCalendar = {
-                            // Возврат к календарю (оставим историю дат/времени)
                             nav.popBackStack(Route.BookingDate.route, false)
                         }
                     )

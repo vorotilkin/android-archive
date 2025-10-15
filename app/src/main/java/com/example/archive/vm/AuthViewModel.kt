@@ -31,7 +31,6 @@ class AuthViewModel(private val repo: ArchiveRepository) : ViewModel() {
     private val _state = MutableStateFlow(UiState(user = repo.currentUser()))
     val state: StateFlow<UiState> = _state
 
-    // SETTERS с онлайн-валидацией
     fun setRegFullName(v: String) = _state.update { it.copy(regFullName = v) }
 
     fun setRegPhone(v: String) {

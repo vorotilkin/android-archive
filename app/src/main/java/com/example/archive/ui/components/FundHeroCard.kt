@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun FundHeroCard(
     title: String,
-    imageRes: Int,               // R.drawable.fund_f1
+    imageRes: Int,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -45,7 +45,7 @@ fun FundHeroCard(
             contentScale = ContentScale.Crop,
             modifier = Modifier.matchParentSize()
         )
-        // лёгкий блю-градиент слева направо
+
         Box(
             Modifier
                 .matchParentSize()

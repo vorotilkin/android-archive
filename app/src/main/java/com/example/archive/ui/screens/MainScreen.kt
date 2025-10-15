@@ -97,7 +97,7 @@ fun MainScreen(
             FundHeroCard(
                 title = f.title,
                 imageRes = imageRes,
-                onOpen = { onOpenDoc(f.id) } // переиспользуем лямбду, но теперь передадим fundId
+                onOpen = { onOpenDoc(f.id) }
             )
         }
 
@@ -132,27 +132,3 @@ private fun SectionTitle(text: String) {
         color = Color(0xFF2B63B5) // основной синий
     )
 }
-
-//@Composable
-//private fun NewsCardItem(item: NewsCard, onOpen: () -> Unit) {
-//    ElevatedCard(
-//        onClick = onOpen, modifier = Modifier
-//            .padding(horizontal = 16.dp)
-//            .fillMaxWidth(),
-//        colors = CardColors(
-//            containerColor = Color.White,
-//            contentColor = Color(0xFF2B63B5),
-//            Color.White,
-//            Color(0xFF2B63B5)
-//        )
-//    ) {
-//        Column(Modifier.padding(16.dp)) {
-//            Text(item.title, style = MaterialTheme.typography.titleMedium)
-//            Text(item.date, style = MaterialTheme.typography.labelMedium)
-//            Spacer(Modifier.height(8.dp))
-//            Text(item.excerpt, style = MaterialTheme.typography.bodyMedium)
-//            Spacer(Modifier.height(8.dp))
-//            OutlinedButton(onClick = onOpen) { Text("Перейти к новости") }
-//        }
-//    }
-//}

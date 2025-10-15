@@ -68,11 +68,9 @@ class ReadingRoomViewModel(private val repo: ArchiveRepository) : ViewModel() {
             try {
                 val booking = repo.createBooking(date, slot.first, slot.second)
 
-                // ВАЖНО: сразу очищаем выбранный слот и обновляем доступные
                 _state.update { it.copy(selectedSlot = null) }
                 loadSlots(date)
 
-                // Навигация на экран успеха
                 _events.emit(UiEvent.BookingConfirmed(booking.id))
             } catch (e: Exception) {
                 when (e) {

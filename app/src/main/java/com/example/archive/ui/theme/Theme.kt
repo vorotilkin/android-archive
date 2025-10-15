@@ -29,9 +29,9 @@ private val DarkColorScheme = darkColorScheme(
 private val LightColorScheme = lightColorScheme(
     primary = BluePrimary,
     secondary = BlueSecondary,
-    background = LightGrayBackground,     // фон приложения
-    surface = White,                      // фон карточек
-    surfaceVariant = LightGrayBackground, // фон секций/страниц
+    background = LightGrayBackground,
+    surface = White,
+    surfaceVariant = LightGrayBackground,
     surfaceTint = Color.Unspecified,
     onPrimary = White,
     onBackground = DarkText,
@@ -43,7 +43,6 @@ private val LightColorScheme = lightColorScheme(
 @Composable
 fun ArchiveTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {

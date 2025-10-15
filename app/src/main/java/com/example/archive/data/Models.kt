@@ -33,7 +33,6 @@ data class FundCard(
     val coverUrl: String? = null
 )
 
-// data/Models.kt (или где у тебя FundFile)
 data class FundFile(
     val id: String,
     val fundId: String,

@@ -26,7 +26,6 @@ fun AuthGateScreen(
 ) {
     val state by vm.state.collectAsState()
     if (state.user != null) {
-        // уже вошёл — отправим в профиль
         LaunchedEffect(Unit) { onGoProfile() }
         return
     }

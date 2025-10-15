@@ -26,14 +26,13 @@ fun PdfViewerScreen(fundFileId: String, horizontal: Boolean = false) {
     val repo = ServiceLocator.repo
     val ff: FundFile? = remember(fundFileId) { repo.fundFileById(fundFileId) }
 
-    // Готовим источник для Bouquet
     val resource: ResourceType? = remember(ff) {
         when {
             ff == null -> null
-            ff.resId != null -> ResourceType.Asset(ff.resId)      // res/raw
-            ff.url.startsWith("http") -> ResourceType.Remote(ff.url)       // URL
-            ff.url.startsWith("file://") -> ResourceType.Local(Uri.parse(ff.url)) // file://
-            ff.url.startsWith("/") -> ResourceType.Local(Uri.fromFile(java.io.File(ff.url))) // абсолютный путь
+            ff.resId != null -> ResourceType.Asset(ff.resId)
+            ff.url.startsWith("http") -> ResourceType.Remote(ff.url)
+            ff.url.startsWith("file://") -> ResourceType.Local(Uri.parse(ff.url))
+            ff.url.startsWith("/") -> ResourceType.Local(Uri.fromFile(java.io.File(ff.url)))
             else -> null
         }
     }
@@ -55,7 +54,7 @@ fun PdfViewerScreen(fundFileId: String, horizontal: Boolean = false) {
                     rememberHorizontalPdfReaderState(resource = resource, isZoomEnable = true)
                 HorizontalPDFReader(state = state, modifier = Modifier.fillMaxSize())
                 LaunchedEffect(state.error) {
-                    errorMsg = state.error?.message // <-- было Throwable, берём .message
+                    errorMsg = state.error?.message
                 }
             } else {
                 val state = rememberVerticalPdfReaderState(resource = resource, isZoomEnable = true)

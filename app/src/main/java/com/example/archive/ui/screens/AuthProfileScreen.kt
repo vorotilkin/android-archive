@@ -17,21 +17,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.archive.vm.AuthViewModel
 
-// ui/screens/ProfileScreen.kt
 @Composable
 fun ProfileScreen(
     vm: AuthViewModel,
     onOpenMyBookings: () -> Unit,
-    onLoggedOut: () -> Unit,     // <- навигация на AuthGate
+    onLoggedOut: () -> Unit,
 ) {
     val s by vm.state.collectAsState()
 
-    // если юзер пропал (logout) — уходим на AuthGate
     LaunchedEffect(s.user) {
         if (s.user == null) onLoggedOut()
     }
 
-    val u = s.user ?: return  // ничего не рисуем, сразу сработает LaunchedEffect
+    val u = s.user ?: return
 
     Column(
         Modifier
@@ -48,7 +46,7 @@ fun ProfileScreen(
             Text("Мои записи")
         }
         OutlinedButton(
-            onClick = { vm.logout() },              // только логаут
+            onClick = { vm.logout() },
             modifier = Modifier.fillMaxWidth()
         ) { Text("Выйти") }
 

@@ -29,7 +29,7 @@ fun ReadingRoomTimeScreen(
     vm: ReadingRoomViewModel,
     onBackToCalendar: () -> Unit,
     onAuthRequired: () -> Unit,
-    onSuccess: (String) -> Unit,   // <-- новый колбэк
+    onSuccess: (String) -> Unit,
     snackbarHostState: SnackbarHostState? = null
 ) {
     val state by vm.state.collectAsState()
